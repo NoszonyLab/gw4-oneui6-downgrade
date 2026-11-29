@@ -47,11 +47,9 @@ Backup, flashing and the way back to One UI 8 are in `docs/BUILDING.md`. **Flash
 
 Decide about `/data` before the first boot: the factory `userdata.img` uses only 2 GiB of the 8.3 GiB partition. See `docs/USERDATA.md`.
 
-## Limitations
+## Updates
 
-- Do not install over-the-air updates, they bring back One UI 8.
-- Do not use **Direct Install** in the Magisk app, it removes the changes from `boot`.
-- An open ADB connection over Wi-Fi keeps the watch from sleeping.
+Do not install over-the-air updates, they bring back One UI 8.
 
 ## License
 
