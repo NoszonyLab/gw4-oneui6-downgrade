@@ -158,7 +158,7 @@ If a boot fails, force a reboot into recovery (hold both keys, then choose recov
 adb -s gw4-recovery.lan:5555 shell cat /proc/last_kmsg > last_kmsg.txt
 ```
 
-It holds the bootloader log and the kernel log of the previous boot; a forced reset keeps it.
+It holds the log of the previous boot; a forced reset keeps it. The kernel log of a panic is in it only when the kernel is built with `CONFIG_DEBUG_SNAPSHOT` and `CONFIG_SEC_DEBUG`, which the defconfigs turn off.
 
 ## Back to One UI 8
 
