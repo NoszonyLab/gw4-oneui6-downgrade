@@ -25,7 +25,7 @@ export MODEL=R860
 
 `MODEL` changes four things: the kernel source is the `r860-bl2` branch of gw4-kernel-4.19 (`kernel/source.txt`), the kernel is built from `exynos5515-freshbs_defconfig`, the trustlets are checked against `overlay/trustlets-R860XXS2JZG3.sha256`, and `BOOT_SPLASH_SIZE` defaults to the 396x396 panel. Everything else is shared, because it is the same on both watches: the PIT (partition numbers and sizes, so also `PREINITDEVICE`), the SoC device tree in `boot` (byte for byte, in IYI1 and in JZG3), the names of the JZG3 trustlets (only their signatures differ), the two modules in `/lib/modules`, and the kernel code (the two branches differ only in the SM-R870 device tree and defconfig). The two defconfigs differ in `CONFIG_SENSORS_SSP_HRM_ADI` only. The board device tree comes with the stock R860 `dtbo`.
 
-Flashing and the way back work as below, with the R860 images and an R860 backup. The R860 build has not been booted yet (`STATUS.md`).
+Flashing and the way back work as below, with the R860 images and an R860 backup. The current R860 kernel has not been booted yet.
 
 ## 1. Back up One UI 8
 
@@ -148,7 +148,7 @@ adb -s $S shell reboot
 
 `flash-chunks.sh` sends 128 MiB chunks with `adb push -z zstd`, writes each with `dd` at its offset, reads it back and finally compares the hash of the whole written range with the image. Do not use `adb exec-in` for this: in this recovery it truncates long streams.
 
-`userdata` is the factory image: a 2 GiB f2fs on an 8.3 GiB partition, the same as Odin writes. The One UI 6 fstab has no `resize`, so `/data` stays 2 GiB. **Decide before the first boot:** to use the whole partition, flash a full-size empty image instead (`scripts/userdata/make-userdata.sh`, see [USERDATA.md](USERDATA.md); a first boot from it has not been tested yet). Growing `/data` later, once the watch is set up, is possible but far more work.
+`userdata` is the factory image: a 2 GiB f2fs on an 8.3 GiB partition, the same as Odin writes. The One UI 6 fstab has no `resize`, so `/data` stays 2 GiB. **Decide before the first boot:** to use the whole partition, flash a full-size empty image instead (`scripts/userdata/make-userdata.sh`, see [USERDATA.md](USERDATA.md)). Growing `/data` later, once the watch is set up, is possible but far more work.
 
 The first boot takes long (metadata encryption setup, ART). The boot animation appears after about 45 s.
 
@@ -176,3 +176,16 @@ $F $S backup-JZG3/super.img super
 Then write empty `metadata` and `userdata`: the factory `metadata.img` and `userdata.img` of the `R870XXS2JZG3` AP (unpacked the same way as in step 4, `lz4 -d` and `simg2img`). The backed-up `metadata` holds the encryption keys of user data that no longer exists, and the One UI 6 data cannot be used by One UI 8. Reboot; set the watch up again.
 
 If even the recovery does not start, Wireless Download still accepts the stock signed `boot`, `dtbo`, `vbmeta` and `vbmeta_system` of `R870XXS2JZG3` (for example with Brokkr: `brokkr --wireless -a <tar>`).
+
+## Partition sizes
+
+The same on the SM-R870 and the SM-R860.
+
+| Partition | Bytes |
+|---|---|
+| `boot` | 37 748 736 |
+| `dtbo` | 8 388 608 |
+| `vbmeta`, `vbmeta_system` | 524 288 |
+| `metadata` | 33 554 432 |
+| `super` | 5 368 709 120 |
+| `userdata` | 8 942 256 128 (the factory f2fs uses 2 GiB of it) |

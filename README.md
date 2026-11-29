@@ -2,11 +2,9 @@
 
 Runs One UI 6 Watch (`R870XXU1IYI1`, Android 14, kernel 4.19) on a Samsung Galaxy Watch 4 (SM-R870) that has already been updated to One UI 8 Watch (`R870XXS2JZG3`).
 
-The same build, with `MODEL=R860`, makes the images for the 40 mm SM-R860 (`R860XXU1IYI1` on `R860XXS2JZG3`); they are built but not yet booted (`docs/BUILDING.md`, section SM-R860).
+The same build, with `MODEL=R860`, makes the images for the 40 mm SM-R860 (`R860XXU1IYI1` on `R860XXS2JZG3`); see the SM-R860 section of `docs/BUILDING.md`.
 
 Samsung does not allow this. The One UI 8 update raises the bootloader binary revision from 1 to 2, the revision is enforced by an eFuse counter, and every One UI 6 image is signed for revision 1. Flashing stock One UI 6 through Odin or NetOdin is refused. With an unlocked bootloader the old system can still run on the new bootloader, together with the TEE, the hypervisor and the power management firmware that come with it, after fixing eleven incompatibilities between them.
-
-**Status: boots and runs on both CPU cores, with CPU idle power-down and system sleep working.** Bluetooth, phone pairing, the sensors, Samsung Health and GPS work. Details in `docs/STATUS.md`.
 
 ## What had to change
 
@@ -51,7 +49,7 @@ The system partitions (`super`, `metadata`, `userdata`) are the stock One UI 6 o
 
 Then flash from the Wi-Fi recovery with `scripts/flash-chunks.sh`. Backup, the Magisk step, flashing, and the way back to One UI 8 are in `docs/BUILDING.md`.
 
-**Before the first boot, decide about `/data`:** the factory `userdata.img` is a 2 GiB filesystem on an 8.3 GiB partition. Flash a full-size empty image from `scripts/userdata/make-userdata.sh` instead to get the whole partition (checked on the host, a first boot from it not tested yet). Growing `/data` after the watch has been set up is possible without losing data, but only with the procedure in `docs/USERDATA.md`.
+**Before the first boot, decide about `/data`:** the factory `userdata.img` is a 2 GiB filesystem on an 8.3 GiB partition. Flash a full-size empty image from `scripts/userdata/make-userdata.sh` instead to get the whole partition. Growing `/data` after the watch has been set up is possible without losing data, but only with the procedure in `docs/USERDATA.md`.
 
 ## Repository layout
 
@@ -63,7 +61,7 @@ Then flash from the Wi-Fi recovery with `scripts/flash-chunks.sh`. Backup, the M
 | `overlay/` | Magisk `overlay.d` scripts and the expected trustlet hashes |
 | `scripts/` | Signature stripping, device tree patch, chunked flashing |
 | `scripts/userdata/` | Full-size userdata image, and the tools that grow an existing `/data` in place |
-| `docs/` | Building and flashing, verified state, lessons learned, growing `/data` |
+| `docs/` | Building and flashing, lessons learned, growing `/data` |
 
 Not in the repository: firmware, trustlets, kernel source, toolchains, built images. They contain Samsung or third-party material; the build fetches or extracts them, and `work/` and `tools/` are ignored.
 
@@ -71,7 +69,6 @@ Not in the repository: firmware, trustlets, kernel source, toolchains, built ima
 
 - While a computer keeps an ADB connection open, the watch wakes from system sleep within a second; disconnect `adb` when the battery matters.
 - With the factory `userdata.img`, `/data` is 2 GiB of the 8.3 GiB partition (see above and `docs/USERDATA.md`).
-- Only `R870XXU1IYI1` on bootloader `R870XXS2JZG3` has been booted. The SM-R860 build is untested.
 - Over-the-air updates must not be installed; they would bring back a signed rev2 system.
 
 ## License

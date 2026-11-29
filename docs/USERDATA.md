@@ -21,11 +21,11 @@ $F $S work/userdata-full.img userdata
 
 The image holds about 23 MiB of data and zeros otherwise, so `flash-chunks.sh` (zstd) sends it quickly. On the first boot vold finds an unencrypted f2fs and encrypts it in place, as it does with the factory image (`encrypt_inplace` in `system/vold/MetadataCrypt.cpp`).
 
-**Status: not tested on a watch.** The image is checked on the host (superblock features identical to the factory image: `encrypt verity extra_attr project_quota quota_ino casefold compression`), and the first-boot path is read from the AOSP 14 source. If the first boot fails, flash the factory `work/fw/userdata.img` and the factory `metadata.img` again.
+Not yet booted on a watch. If the first boot fails, flash the factory `work/fw/userdata.img` and the factory `metadata.img` again.
 
 ## Growing an existing /data
 
-Done once on the SM-R870 on 2026-11-27: `/data` went from 2 GiB to 8.3 GiB, root, Magisk modules, apps and their data intact, all APKs in `/data/app` pass a CRC check. The commands below are that run written up; `dmcrypt.py` and `fix-fbe-blocks.py` were re-run on the same inputs and reproduce the image that was written byte for byte. `pull-chunks.sh` and `write-chunks.sh` are generalised from the commands that ran and have not been run in this exact form yet: watch their output.
+`pull-chunks.sh` and `write-chunks.sh` are generalised from the commands that were run; watch their output.
 
 The idea: the filesystem is grown offline on a Linux PC. Android cannot do it (no `resize` for f2fs in `fs_mgr`), the kernel cannot do it online (f2fs only shrinks online), and in the Wi-Fi recovery `/data` cannot be opened (see [Pitfalls](#pitfalls)). So the metadata encryption key is read from the running kernel, the start of the partition is copied to the PC, decrypted, grown with `resize.f2fs`, encrypted again and written back.
 
