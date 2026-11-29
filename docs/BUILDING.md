@@ -2,30 +2,28 @@
 
 ## Before you start
 
-- **Bootloader unlocked**, watch on One UI 8 Watch `R870XXS2JZG3` with Magisk.
+- **Bootloader unlocked**, watch on One UI 8 Watch with Magisk.
 - **[galaxy-watch-wifi-recovery](https://github.com/NoszonyLab/galaxy-watch-wifi-recovery) installed** on the recovery partition. All flashing below happens from it, and it is the way back when One UI 6 does not boot. It has its own kernel and device tree, so it keeps working whatever is in `boot`.
 - **A backup of the One UI 8 partitions** (step 1). Going back means writing them again.
 - **Charged battery.** `super` is 5 GiB and goes over 2.4 GHz Wi-Fi at about 5.5 MB/s.
 
 Host tools: `podman`, `curl`, `unzip`, `tar`, `git`, `lz4`, `simg2img`, `lpunpack`, `debugfs` (e2fsprogs), `python3`, `adb`. On Fedora: `android-tools e2fsprogs lz4 podman`.
 
-## SM-R860
+## Models
 
-The same steps build One UI 6 `R860XXU1IYI1` for an SM-R860 (40 mm) on `R860XXS2JZG3`. Set `MODEL=R860` for every `build.sh` call; the work directory is then `work-R860/` and the inputs are the R860 ones:
+Set `MODEL` for every `build.sh` call. The inputs, the backup and the images are those of that model.
 
-```bash
-export MODEL=R860
-./build.sh source
-./build.sh kernel
-./build.sh firmware AP_R860XXU1IYI1_..._meta_WATCH_OS14.tar.md5
-./build.sh trustlets <R860XXS2JZG3 super or vendor image>
-./build.sh magisk Magisk-v31.1.apk
-./build.sh images work-R860/magisk_patched.img
-```
+| | SM-R870 | SM-R860 |
+|---|---|---|
+| `MODEL` | `R870` (default) | `R860` |
+| Work directory | `work/` | `work-R860/` |
+| One UI 6 firmware | `R870XXU1IYI1` | `R860XXU1IYI1` |
+| One UI 8 firmware | `R870XXS2JZG3` | `R860XXS2JZG3` |
+| Kernel branch | `r870-bl2` | `r860-bl2` |
+| Defconfig | `exynos5515-freshbl_defconfig` | `exynos5515-freshbs_defconfig` |
+| Panel | 450x450 | 396x396 |
 
-`MODEL` changes four things: the kernel source is the `r860-bl2` branch of gw4-kernel-4.19 (`kernel/source.txt`), the kernel is built from `exynos5515-freshbs_defconfig`, the trustlets are checked against `overlay/trustlets-R860XXS2JZG3.sha256`, and `BOOT_SPLASH_SIZE` defaults to the 396x396 panel. Everything else is shared, because it is the same on both watches: the PIT (partition numbers and sizes, so also `PREINITDEVICE`), the SoC device tree in `boot` (byte for byte, in IYI1 and in JZG3), the names of the JZG3 trustlets (only their signatures differ), the two modules in `/lib/modules`, and the kernel code (the two branches differ only in the SM-R870 device tree and defconfig). The two defconfigs differ in `CONFIG_SENSORS_SSP_HRM_ADI` only. The board device tree comes with the stock R860 `dtbo`.
-
-Flashing and the way back work as below, with the R860 images and an R860 backup.
+The commands below use the R870 work directory. The partition layout and the SoC device tree are the same on both.
 
 ## 1. Back up One UI 8
 
@@ -49,8 +47,8 @@ Compare the hashes from the watch with `SHA256SUMS` before going on. Pulling `su
 | Input | Where from |
 |---|---|
 | Magisk APK (31.1 used here) | [Magisk releases](https://github.com/topjohnwu/Magisk/releases) |
-| One UI 6 firmware `R870XXU1IYI1` | any Samsung firmware mirror; the `AP_R870XXU1IYI1_..._meta_WATCH_OS14.tar.md5` from it |
-| One UI 8 vendor or super image `R870XXS2JZG3` | the `super.img` from step 1, or the `super.img.lz4` of the `R870XXS2JZG3` AP |
+| One UI 6 firmware | any Samsung firmware mirror; the `AP_..._meta_WATCH_OS14.tar.md5` from it |
+| One UI 8 vendor or super image | the `super.img` from step 1, or the `super.img.lz4` of the One UI 8 AP |
 
 ## 3. Kernel
 
@@ -61,9 +59,9 @@ Compare the hashes from the watch with `SHA256SUMS` before going on. Pulling `su
 ./build.sh kernel                   # in a Debian bookworm container
 ```
 
-`source` fetches the commit pinned in `kernel/source.txt` from [gw4-kernel-4.19](https://github.com/NoszonyLab/gw4-kernel-4.19), without history, to `work/kernel`: the `r870-bl2` branch for the SM-R870, `r860-bl2` for the SM-R860. That repository holds the Samsung 4.19.151 source (`R860XXU1IXK1` with the SM-R870 device tree and the `IYI1` update) merged with CIP `v4.19.325-cip137`, the 4.19.325 stable releases and the CIP backports after the end of 4.19.y, and on the `-bl2` branches the kernel changes for bootloader rev2, the charge limit and the boot splash, each as its own commit. The kernel reports `4.19.325-cip137-st21`.
+`source` fetches the commit pinned in `kernel/source.txt` from [gw4-kernel-4.19](https://github.com/NoszonyLab/gw4-kernel-4.19), without history, to `work/kernel`. The kernel reports `4.19.325-cip137-st21`.
 
-`kernel` builds `exynos5515-freshbl_defconfig` with the options in `kernel/nouh.config` disabled. The host programs of the 4.19 tree do not build with current OpenSSL and without libyaml, hence the container. The banner values (`KBUILD_BUILD_*` in `build.sh`) are fixed, so the build is reproducible.
+`kernel` builds the defconfig of the model with the options in `kernel/nouh.config` disabled. The host programs of the 4.19 tree do not build with current OpenSSL and without libyaml, hence the container. The banner values (`KBUILD_BUILD_*` in `build.sh`) are fixed, so the build is reproducible.
 
 ### Charge limit
 
@@ -106,12 +104,12 @@ BOOT_SPLASH=splash.rgb565 ./build.sh kernel
 ## 4. Firmware, trustlets, Magisk boot image
 
 ```bash
-./build.sh firmware AP_R870XXU1IYI1_..._meta_WATCH_OS14.tar.md5   # -> work/fw/
+./build.sh firmware AP_..._meta_WATCH_OS14.tar.md5   # -> work/fw/
 ./build.sh trustlets backup-JZG3/super.img                       # -> work/trustlets/
 ./build.sh magisk Magisk-v31.1.apk                               # -> work/magisk_patched.img
 ```
 
-`trustlets` takes the `vendor` partition out of the super image (or a vendor image directly), copies `/tee` and checks the files against `overlay/trustlets-R870XXS2JZG3.sha256`.
+`trustlets` takes the `vendor` partition out of the super image (or a vendor image directly), copies `/tee` and checks the files against `overlay/trustlets-<firmware>.sha256`.
 
 `magisk` patches `work/fw/boot.img` on this computer with the `boot_patch.sh` and the binaries from the APK given (the `armeabi-v7a` ones for the watch, override with `MAGISK_ABI`), with the options the Magisk app chooses on the watch (`KEEPFORCEENCRYPT=true`, `KEEPVERITY=false`, pre-init storage `mmcblk0p33`, override with `PREINITDEVICE`). It also takes a Magisk build of your own. With Magisk 31.1 the image is the one **Install → Select and Patch a File** in the app makes, padded with zeros to the partition size.
 
@@ -173,13 +171,13 @@ for p in boot dtbo vbmeta vbmeta_system; do $F $S backup-JZG3/$p.img $p; done
 $F $S backup-JZG3/super.img super
 ```
 
-Then write empty `metadata` and `userdata`: the factory `metadata.img` and `userdata.img` of the `R870XXS2JZG3` AP (unpacked the same way as in step 4, `lz4 -d` and `simg2img`). The backed-up `metadata` holds the encryption keys of user data that no longer exists, and the One UI 6 data cannot be used by One UI 8. Reboot; set the watch up again.
+Then write empty `metadata` and `userdata`: the factory `metadata.img` and `userdata.img` of the One UI 8 AP (unpacked the same way as in step 4, `lz4 -d` and `simg2img`). The backed-up `metadata` holds the encryption keys of user data that no longer exists, and the One UI 6 data cannot be used by One UI 8. Reboot; set the watch up again.
 
-If even the recovery does not start, Wireless Download still accepts the stock signed `boot`, `dtbo`, `vbmeta` and `vbmeta_system` of `R870XXS2JZG3` (for example with Brokkr: `brokkr --wireless -a <tar>`).
+If even the recovery does not start, Wireless Download still accepts the stock signed `boot`, `dtbo`, `vbmeta` and `vbmeta_system` of the One UI 8 firmware (for example with Brokkr: `brokkr --wireless -a <tar>`).
 
 ## Partition sizes
 
-The same on the SM-R870 and the SM-R860.
+The same on both models.
 
 | Partition | Bytes |
 |---|---|
