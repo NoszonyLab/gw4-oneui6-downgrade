@@ -63,7 +63,7 @@ Compare the hashes from the watch with `SHA256SUMS` before going on. Pulling `su
 
 `source` fetches the commit pinned in `kernel/source.txt` from [gw4-kernel-4.19](https://github.com/jmcjm/gw4-kernel-4.19), without history, to `work/kernel`: the `r870-bl2` branch for the SM-R870, `r860-bl2` for the SM-R860. That repository holds the Samsung 4.19.151 source (`R860XXU1IXK1` with the SM-R870 device tree and the `IYI1` update) merged with CIP `v4.19.325-cip137`, the 4.19.325 stable releases and the CIP backports after the end of 4.19.y, and on the `-bl2` branches the kernel changes for bootloader rev2, the charge limit and the boot splash, each as its own commit. The kernel reports `4.19.325-cip137-st21`.
 
-`kernel` builds `exynos5515-freshbl_defconfig` with the options in `kernel/nouh.config` disabled. The host programs of the 4.19 tree do not build with current OpenSSL and without libyaml, hence the container. The banner values (`KBUILD_BUILD_*` in `build.sh`) are fixed, so the result is byte for byte the kernel whose hash is in `STATUS.md`.
+`kernel` builds `exynos5515-freshbl_defconfig` with the options in `kernel/nouh.config` disabled. The host programs of the 4.19 tree do not build with current OpenSSL and without libyaml, hence the container. The banner values (`KBUILD_BUILD_*` in `build.sh`) are fixed, so the build is reproducible.
 
 ### Charge limit
 
@@ -101,7 +101,7 @@ An image can replace the power symbol. Give `build.sh kernel` a raw RGB565 file 
 BOOT_SPLASH=splash.rgb565 ./build.sh kernel
 ```
 
-`build.sh` compresses it with zlib into `decon_boot_splash_image.h` in the kernel source; the driver inflates it into the framebuffer at probe and shows it as an RGB565 window. Without `BOOT_SPLASH` the header is removed and the power symbol is drawn. If the image is a frame of the boot animation (the same RGB565 pixels), the animation continues from the splash without a visible change. `BOOT_SPLASH_SIZE` (default: the panel size of `MODEL`) gives other sizes; an image that does not match the panel falls back to the power symbol. A kernel built with an image differs from the one whose hash is in `STATUS.md`.
+`build.sh` compresses it with zlib into `decon_boot_splash_image.h` in the kernel source; the driver inflates it into the framebuffer at probe and shows it as an RGB565 window. Without `BOOT_SPLASH` the header is removed and the power symbol is drawn. If the image is a frame of the boot animation (the same RGB565 pixels), the animation continues from the splash without a visible change. `BOOT_SPLASH_SIZE` (default: the panel size of `MODEL`) gives other sizes; an image that does not match the panel falls back to the power symbol.
 
 ## 4. Firmware, trustlets, Magisk boot image
 
@@ -113,7 +113,7 @@ BOOT_SPLASH=splash.rgb565 ./build.sh kernel
 
 `trustlets` takes the `vendor` partition out of the super image (or a vendor image directly), copies `/tee` and checks the files against `overlay/trustlets-R870XXS2JZG3.sha256`.
 
-`magisk` patches `work/fw/boot.img` on this computer with the `boot_patch.sh` and the binaries from the APK given (the `armeabi-v7a` ones for the watch, override with `MAGISK_ABI`), with the options the Magisk app chooses on the watch (`KEEPFORCEENCRYPT=true`, `KEEPVERITY=false`, pre-init storage `mmcblk0p33`, override with `PREINITDEVICE`). It also takes a Magisk build of your own. With Magisk 31.1 the image is the one **Install → Select and Patch a File** in the app made, `6918cec4…` (`STATUS.md`), padded with zeros to the partition size.
+`magisk` patches `work/fw/boot.img` on this computer with the `boot_patch.sh` and the binaries from the APK given (the `armeabi-v7a` ones for the watch, override with `MAGISK_ABI`), with the options the Magisk app chooses on the watch (`KEEPFORCEENCRYPT=true`, `KEEPVERITY=false`, pre-init storage `mmcblk0p33`, override with `PREINITDEVICE`). It also takes a Magisk build of your own. With Magisk 31.1 the image is the one **Install → Select and Patch a File** in the app makes, padded with zeros to the partition size.
 
 ## 5. Images
 

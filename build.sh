@@ -264,7 +264,7 @@ cmd_trustlets() {
 # with the APK's own boot_patch.sh: the x86_64 magiskboot, and magiskinit,
 # magisk and init-ld for the watch's ABI. The options are those the Magisk
 # app chose on the watch; with Magisk 31.1 the result is byte for byte the
-# image the app made (STATUS.md). PREINITDEVICE is what
+# image the app makes. PREINITDEVICE is what
 # 'magisk --preinit-device' prints on the watch.
 cmd_magisk() {
     local apk=${1:?Magisk APK}
