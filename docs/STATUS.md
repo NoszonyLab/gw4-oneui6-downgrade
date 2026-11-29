@@ -7,10 +7,10 @@ Watch: SM-R870, bootloader `R870XXS2JZG3`, One UI 6 Watch `R870XXU1IYI1`.
 | Boot, display, boot splash | works |
 | `/data` encryption | works, with the JZG3 trustlets |
 | Both cores, Wi-Fi, Magisk | work |
-| Charge limit (`batt_full_capacity`) | works on the wireless pad; not rechecked since the CIP merge |
-| CPU idle (C2), system sleep | work; not rechecked since the CIP merge |
-| Sensors, Samsung Health, GPS | work; not rechecked since the CIP merge |
-| Bluetooth, phone pairing | work; not rechecked since the CIP merge |
+| Charge limit (`batt_full_capacity`) | works on the wireless pad |
+| CPU idle (C2), system sleep | work |
+| Sensors, Samsung Health, GPS | work |
+| Bluetooth, phone pairing | work |
 
 SM-R860: ran a build from before the CIP merge. The current build has not been booted.
 
