@@ -22,16 +22,16 @@ Samsung does not allow this. The One UI 8 update raises the bootloader binary re
 | With real MPIDRs in the device tree, the 4.19 `sleep.S` gives both cores the same saved-context slot, and both cores in C2 hang the system | kernel patch: hash the MPIDR as it is, as mainline does |
 | The bootloader blanks the panel before the kernel starts, so the screen stays black for about 20 s until the boot animation; it also leaves its own display window enabled with an address the kernel's SysMMU does not map | kernel patch: a boot splash sent once at probe, with every other display window disabled first |
 
-The kernel is [gw4-kernel-4.19](https://github.com/jmcjm/gw4-kernel-4.19): Samsung's 4.19 source for `R870XXU1IYI1` merged with the CIP 4.19 kernel (`4.19.325-cip137`, the stable releases up to 4.19.325 and the CIP backports after them), with seven changes for the rev2 bootloader, an eighth that adds a charge limit (`batt_full_capacity`, off by default) and a ninth that shows a boot splash on the blank panel. It is built without the Samsung hypervisor clients (UH, RKP, KDP): the KDP interface of the rev2 hypervisor changed, and its RKP expects the 5.15 kernel memory layout. Each problem, with the log lines that showed it, is described in `docs/LESSONS.md`.
+The kernel is [gw4-kernel-4.19](https://github.com/NoszonyLab/gw4-kernel-4.19): Samsung's 4.19 source for `R870XXU1IYI1` merged with the CIP 4.19 kernel (`4.19.325-cip137`, the stable releases up to 4.19.325 and the CIP backports after them), with seven changes for the rev2 bootloader, an eighth that adds a charge limit (`batt_full_capacity`, off by default) and a ninth that shows a boot splash on the blank panel. It is built without the Samsung hypervisor clients (UH, RKP, KDP): the KDP interface of the rev2 hypervisor changed, and its RKP expects the 5.15 kernel memory layout. Each problem, with the log lines that showed it, is described in `docs/LESSONS.md`.
 
-The boot image does not open ADB over TCP. For ADB on a fixed port, with key authentication, use the `adb-wifi-keep` module from [gw4-magisk-modules](https://github.com/jmcjm/gw4-magisk-modules): it keeps Wi-Fi on and adbd on TCP 5555 after every boot and authorizes the keys it ships.
+The boot image does not open ADB over TCP. For ADB on a fixed port, with key authentication, use the `adb-wifi-keep` module from [wear-magisk-modules](https://github.com/NoszonyLab/wear-magisk-modules): it keeps Wi-Fi on and adbd on TCP 5555 after every boot and authorizes the keys it ships.
 
 The system partitions (`super`, `metadata`, `userdata`) are the stock One UI 6 ones. Everything that changes is in `boot`: the kernel, the device tree, and a Magisk `overlay.d` in the ramdisk that puts the trustlets and modules in place before the services that need them start, and starts the boot animation right after SurfaceFlinger.
 
 ## Requirements
 
 - Galaxy Watch 4 SM-R870 on `R870XXS2JZG3` with an unlocked bootloader and Magisk.
-- [gw4-wifi-recovery](https://github.com/jmcjm/gw4-wifi-recovery) on the recovery partition: all flashing goes through it, and it is the way back.
+- [galaxy-watch-wifi-recovery](https://github.com/NoszonyLab/galaxy-watch-wifi-recovery) on the recovery partition: all flashing goes through it, and it is the way back.
 - The `R870XXU1IYI1` firmware, a Magisk APK, a Linux computer with podman.
 
 ## Usage

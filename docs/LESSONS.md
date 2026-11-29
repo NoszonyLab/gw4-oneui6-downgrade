@@ -2,9 +2,9 @@
 
 One UI 6 Watch (`R870XXU1IYI1`, Android 14, kernel 4.19) was built for bootloader binary revision 1. A watch updated to One UI 8 Watch (`R870XXS2JZG3`) has a revision 2 bootloader, which cannot be downgraded (the revision is enforced by an eFuse counter). Everything below runs the old system on that new bootloader, together with the TEE, the hypervisor and the power management firmware that come with it.
 
-Each problem was found from the bootloader and kernel log in `/proc/last_kmsg`, read from a recovery with root over Wi-Fi ([gw4-wifi-recovery](https://github.com/jmcjm/gw4-wifi-recovery)). That recovery has its own kernel and device tree, so it kept working through every failed boot.
+Each problem was found from the bootloader and kernel log in `/proc/last_kmsg`, read from a recovery with root over Wi-Fi ([galaxy-watch-wifi-recovery](https://github.com/NoszonyLab/galaxy-watch-wifi-recovery)). That recovery has its own kernel and device tree, so it kept working through every failed boot.
 
-The kernel changes are commits on the `r870-bl2` and `r860-bl2` branches of [gw4-kernel-4.19](https://github.com/jmcjm/gw4-kernel-4.19). The numbers `0001` to `0009` below are their order there, on top of the Samsung source merged with CIP; they were patch files in this repository before.
+The kernel changes are commits on the `r870-bl2` and `r860-bl2` branches of [gw4-kernel-4.19](https://github.com/NoszonyLab/gw4-kernel-4.19). The numbers `0001` to `0009` below are their order there, on top of the Samsung source merged with CIP; they were patch files in this repository before.
 
 ## 1. Signed rev1 images are rejected
 

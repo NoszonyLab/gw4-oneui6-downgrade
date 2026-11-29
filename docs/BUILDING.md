@@ -3,7 +3,7 @@
 ## Before you start
 
 - **Bootloader unlocked**, watch on One UI 8 Watch `R870XXS2JZG3` with Magisk.
-- **[gw4-wifi-recovery](https://github.com/jmcjm/gw4-wifi-recovery) installed** on the recovery partition. All flashing below happens from it, and it is the way back when One UI 6 does not boot. It has its own kernel and device tree, so it keeps working whatever is in `boot`.
+- **[galaxy-watch-wifi-recovery](https://github.com/NoszonyLab/galaxy-watch-wifi-recovery) installed** on the recovery partition. All flashing below happens from it, and it is the way back when One UI 6 does not boot. It has its own kernel and device tree, so it keeps working whatever is in `boot`.
 - **A backup of the One UI 8 partitions** (step 1). Going back means writing them again.
 - **Charged battery.** `super` is 5 GiB and goes over 2.4 GHz Wi-Fi at about 5.5 MB/s.
 
@@ -61,7 +61,7 @@ Compare the hashes from the watch with `SHA256SUMS` before going on. Pulling `su
 ./build.sh kernel                   # in a Debian bookworm container
 ```
 
-`source` fetches the commit pinned in `kernel/source.txt` from [gw4-kernel-4.19](https://github.com/jmcjm/gw4-kernel-4.19), without history, to `work/kernel`: the `r870-bl2` branch for the SM-R870, `r860-bl2` for the SM-R860. That repository holds the Samsung 4.19.151 source (`R860XXU1IXK1` with the SM-R870 device tree and the `IYI1` update) merged with CIP `v4.19.325-cip137`, the 4.19.325 stable releases and the CIP backports after the end of 4.19.y, and on the `-bl2` branches the kernel changes for bootloader rev2, the charge limit and the boot splash, each as its own commit. The kernel reports `4.19.325-cip137-st21`.
+`source` fetches the commit pinned in `kernel/source.txt` from [gw4-kernel-4.19](https://github.com/NoszonyLab/gw4-kernel-4.19), without history, to `work/kernel`: the `r870-bl2` branch for the SM-R870, `r860-bl2` for the SM-R860. That repository holds the Samsung 4.19.151 source (`R860XXU1IXK1` with the SM-R870 device tree and the `IYI1` update) merged with CIP `v4.19.325-cip137`, the 4.19.325 stable releases and the CIP backports after the end of 4.19.y, and on the `-bl2` branches the kernel changes for bootloader rev2, the charge limit and the boot splash, each as its own commit. The kernel reports `4.19.325-cip137-st21`.
 
 `kernel` builds `exynos5515-freshbl_defconfig` with the options in `kernel/nouh.config` disabled. The host programs of the 4.19 tree do not build with current OpenSSL and without libyaml, hence the container. The banner values (`KBUILD_BUILD_*` in `build.sh`) are fixed, so the build is reproducible.
 
