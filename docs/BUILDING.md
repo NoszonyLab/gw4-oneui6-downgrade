@@ -25,7 +25,7 @@ export MODEL=R860
 
 `MODEL` changes four things: the kernel source is the `r860-bl2` branch of gw4-kernel-4.19 (`kernel/source.txt`), the kernel is built from `exynos5515-freshbs_defconfig`, the trustlets are checked against `overlay/trustlets-R860XXS2JZG3.sha256`, and `BOOT_SPLASH_SIZE` defaults to the 396x396 panel. Everything else is shared, because it is the same on both watches: the PIT (partition numbers and sizes, so also `PREINITDEVICE`), the SoC device tree in `boot` (byte for byte, in IYI1 and in JZG3), the names of the JZG3 trustlets (only their signatures differ), the two modules in `/lib/modules`, and the kernel code (the two branches differ only in the SM-R870 device tree and defconfig). The two defconfigs differ in `CONFIG_SENSORS_SSP_HRM_ADI` only. The board device tree comes with the stock R860 `dtbo`.
 
-Flashing and the way back work as below, with the R860 images and an R860 backup. The current R860 kernel has not been booted yet.
+Flashing and the way back work as below, with the R860 images and an R860 backup.
 
 ## 1. Back up One UI 8
 
