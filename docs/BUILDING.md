@@ -19,7 +19,7 @@ Set `MODEL` for every `build.sh` call. The inputs, the backup and the images are
 | Work directory | `work/` | `work-R860/` |
 | One UI 6 firmware | `R870XXU1IYI1` | `R860XXU1IYI1` |
 | One UI 8 firmware | `R870XXS2JZG3` | `R860XXS2JZG3` |
-| Kernel branch | `r870-bl2` | `r860-bl2` |
+| Kernel branch | `r870-android-bl2` | `r860-android-bl2` |
 | Defconfig | `exynos5515-freshbl_defconfig` | `exynos5515-freshbs_defconfig` |
 | Panel | 450x450 | 396x396 |
 

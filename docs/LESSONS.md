@@ -4,7 +4,7 @@ One UI 6 Watch (Android 14, kernel 4.19) was built for bootloader binary revisio
 
 Each problem was found from the bootloader and kernel log in `/proc/last_kmsg`, read from a recovery with root over Wi-Fi ([galaxy-watch-wifi-recovery](https://github.com/NoszonyLab/galaxy-watch-wifi-recovery)). That recovery has its own kernel and device tree, so it kept working through every failed boot.
 
-The kernel changes are commits on the `r870-bl2` and `r860-bl2` branches of [gw4-kernel-4.19](https://github.com/NoszonyLab/gw4-kernel-4.19). The numbers `0001` to `0009` below are their order there, on top of the Samsung source merged with CIP; they were patch files in this repository before.
+The kernel changes are commits on the `r870-android-bl2` and `r860-android-bl2` branches of [gw4-kernel-4.19](https://github.com/NoszonyLab/gw4-kernel-4.19). The numbers `0001` to `0009` below are their order there, on top of the Samsung source merged with CIP; they were patch files in this repository before.
 
 ## 1. Signed rev1 images are rejected
 
