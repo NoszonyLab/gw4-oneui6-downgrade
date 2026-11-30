@@ -5,5 +5,5 @@
 # pinned commit.
 #
 # Fields: model, repository, branch (for reference), commit.
-R870 https://github.com/NoszonyLab/gw4-kernel-4.19.git r870-bl2 4d98b9418eb4d5de77ee5da3d43f3ee8b1b7b96d
-R860 https://github.com/NoszonyLab/gw4-kernel-4.19.git r860-bl2 f2f823f11a5a35f61bd181c1cdb74b59c465bfce
+R870 https://github.com/NoszonyLab/gw4-kernel-4.19.git r870-bl2 64259d4812dc6eb88abeb9cfc59f872a52eb635d
+R860 https://github.com/NoszonyLab/gw4-kernel-4.19.git r860-bl2 c019dbccef16425312ff92fef0abd762517491bd
