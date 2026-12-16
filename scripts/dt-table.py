@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Replaces the device tree in the dtb section of a Samsung boot image.
 
-The dtb section of the IYI1 boot image (SM-R870 and SM-R860) is a
+The dtb section of the IYI1 boot image (SM-R870, SM-R860, and SM-R890) is a
 dt_table (the same format as dtbo) with one entry. The header and the
 entry are kept; only the total size and the entry size change.
 

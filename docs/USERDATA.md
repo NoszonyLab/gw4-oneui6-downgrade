@@ -1,6 +1,6 @@
 # Userdata: using the whole partition
 
-The factory `userdata.img` is a 2 GiB f2fs on an 8.3 GiB partition (8 942 256 128 bytes on the SM-R870 and the SM-R860). The One UI 6 fstab has no `resize` flag and no `formattable` flag for `/data`, so Android never grows it: about 6.3 GiB of the partition stay unused.
+The factory `userdata.img` is a 2 GiB f2fs on an 8.3 GiB partition (8 942 256 128 bytes on the SM-R870, SM-R860 and SM-R890). The One UI 6 fstab has no `resize` flag and no `formattable` flag for `/data`, so Android never grows it: about 6.3 GiB of the partition stay unused.
 
 - **Not set up yet:** flash a full-size empty image instead of the factory one (below). This is the easy way.
 - **Already set up:** the filesystem can be grown in place without losing data, but only with the procedure in [Growing an existing /data](#growing-an-existing-data). Read [Pitfalls](#pitfalls) first: the obvious ways destroy data.

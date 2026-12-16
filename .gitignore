@@ -1,5 +1,6 @@
 work/
 work-R860/
+work-R890/
 tools/
 *.img
 # out-of-tree build of scripts/userdata/gw4dmkey

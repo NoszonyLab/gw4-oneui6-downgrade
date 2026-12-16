@@ -6,6 +6,7 @@ Runs One UI 6 Watch (Android 14, kernel 4.19) on a Galaxy Watch 4 that has been 
 |---|---|---|---|
 | SM-R870 (44 mm) | `R870` (default) | `R870XXU1IYI1` | `R870XXS2JZG3` |
 | SM-R860 (40 mm) | `R860` | `R860XXU1IYI1` | `R860XXS2JZG3` |
+| SM-R890 (46 mm Classic) | `R890` | `R890XXU1IYI1` | `R890XXS2JZG3` |
 
 The One UI 8 update raises the bootloader revision from 1 to 2, and an eFuse keeps it there. One UI 6 is signed for revision 1, so Odin and NetOdin refuse it. With an unlocked bootloader it can still run on the new bootloader, once the incompatibilities below are fixed.
 
@@ -32,7 +33,7 @@ The kernel is [gw4-kernel-4.19](https://github.com/NoszonyLab/gw4-kernel-4.19). 
 ## Usage
 
 ```bash
-export MODEL=R870   # or R860
+export MODEL=R870   # or R860, R890
 ./build.sh tools Magisk-v31.1.apk
 ./build.sh toolchain
 ./build.sh source
@@ -40,7 +41,7 @@ export MODEL=R870   # or R860
 ./build.sh firmware AP_..._meta_WATCH_OS14.tar.md5
 ./build.sh trustlets backup-JZG3/super.img
 ./build.sh magisk Magisk-v31.1.apk
-./build.sh images work/magisk_patched.img   # work-R860/ for the R860
+./build.sh images work/magisk_patched.img   # work-R860/ for R860, work-R890/ for R890
 ```
 
 Backup, flashing and the way back to One UI 8 are in `docs/BUILDING.md`. **Flashing wipes user data.**

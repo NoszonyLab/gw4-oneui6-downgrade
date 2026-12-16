@@ -14,22 +14,36 @@ SERIAL=${1:?adb serial}
 IMG=${2:?image}
 PART=${3:?partition}
 CHUNK_MB=128
-BS=$((4 * 1024 * 1024))
-PER_CHUNK=$((CHUNK_MB * 1024 * 1024 / BS))
+
+file_size() {
+    stat -c %s "$1" 2>/dev/null || stat -f %z "$1"
+}
+sha256_of() {
+    if command -v sha256sum >/dev/null; then
+        sha256sum "$1" | cut -d' ' -f1
+    else
+        shasum -a 256 "$1" | cut -d' ' -f1
+    fi
+}
 
 ADB=(adb -s "$SERIAL")
 DEV=/dev/block/by-name/$PART
-SIZE=$(stat -c %s "$IMG")
+SIZE=$(file_size "$IMG")
 PSIZE=$("${ADB[@]}" shell blockdev --getsize64 "$DEV" | tr -d '\r')
 
 if [ "$SIZE" -gt "$PSIZE" ]; then
     echo "image ($SIZE B) larger than $PART ($PSIZE B)" >&2
     exit 1
 fi
-if [ $((SIZE % BS)) -ne 0 ]; then
-    echo "image size $SIZE is not a multiple of 4 MiB" >&2
+if [ $((SIZE % 4194304)) -eq 0 ]; then
+    BS=4194304
+elif [ $((SIZE % 524288)) -eq 0 ]; then
+    BS=524288
+else
+    echo "image size $SIZE is not a multiple of 512 KiB or 4 MiB" >&2
     exit 1
 fi
+PER_CHUNK=$((CHUNK_MB * 1024 * 1024 / BS))
 
 TOTAL_BLOCKS=$((SIZE / BS))
 TMP=$(mktemp -d)
@@ -42,7 +56,7 @@ for ((first = 0; first < TOTAL_BLOCKS; first += PER_CHUNK)); do
     [ $((first + count)) -gt "$TOTAL_BLOCKS" ] && count=$((TOTAL_BLOCKS - first))
 
     dd if="$IMG" of="$TMP/chunk" bs="$BS" skip="$first" count="$count" status=none
-    want=$(sha256sum "$TMP/chunk" | cut -d' ' -f1)
+    want=$(sha256_of "$TMP/chunk")
 
     "${ADB[@]}" push -z zstd "$TMP/chunk" /tmp/chunk >/dev/null
     got=$("${ADB[@]}" shell sha256sum /tmp/chunk | cut -d' ' -f1)
@@ -55,7 +69,7 @@ for ((first = 0; first < TOTAL_BLOCKS; first += PER_CHUNK)); do
     echo "$(date +%T) $PART block $first +$count OK ($(( (first + count) * 100 / TOTAL_BLOCKS ))%)"
 done
 
-want=$(sha256sum "$IMG" | cut -d' ' -f1)
+want=$(sha256_of "$IMG")
 onp=$("${ADB[@]}" shell "dd if=$DEV bs=$BS count=$TOTAL_BLOCKS 2>/dev/null | sha256sum" | cut -d' ' -f1)
 if [ "$onp" = "$want" ]; then
     echo "$(date +%T) $PART DONE, sha256 ${want:0:16}"
