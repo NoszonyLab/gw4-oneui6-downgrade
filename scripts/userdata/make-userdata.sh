@@ -7,8 +7,8 @@
 #
 #   ./make-userdata.sh <output image> [size in bytes]
 #
-# Default size: 8942256128, the userdata partition of the SM-R870 and SM-R860
-# (both have the same PIT). Needs mkfs.f2fs and fsck.f2fs (f2fs-tools).
+# Default size: 8942256128, the userdata partition of the SM-R870, SM-R860 and
+# SM-R890 (same pre-userdata PIT layout). Needs mkfs.f2fs and fsck.f2fs (f2fs-tools).
 set -euo pipefail
 OUT=$1 SIZE=${2:-8942256128}
 WANT="encrypt verity extra_attr project_quota quota_ino casefold compression"

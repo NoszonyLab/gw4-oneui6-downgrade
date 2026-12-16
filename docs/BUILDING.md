@@ -13,17 +13,17 @@ Host tools: `podman`, `curl`, `unzip`, `tar`, `git`, `lz4`, `simg2img`, `lpunpac
 
 Set `MODEL` for every `build.sh` call. The inputs, the backup and the images are those of that model.
 
-| | SM-R870 | SM-R860 |
-|---|---|---|
-| `MODEL` | `R870` (default) | `R860` |
-| Work directory | `work/` | `work-R860/` |
-| One UI 6 firmware | `R870XXU1IYI1` | `R860XXU1IYI1` |
-| One UI 8 firmware | `R870XXS2JZG3` | `R860XXS2JZG3` |
-| Kernel branch | `r870-android-bl2` | `r860-android-bl2` |
-| Defconfig | `exynos5515-freshbl_defconfig` | `exynos5515-freshbs_defconfig` |
-| Panel | 450x450 | 396x396 |
+| | SM-R870 | SM-R860 | SM-R890 (Classic 46 mm) |
+|---|---|---|---|
+| `MODEL` | `R870` (default) | `R860` | `R890` |
+| Work directory | `work/` | `work-R860/` | `work-R890/` |
+| One UI 6 firmware | `R870XXU1IYI1` | `R860XXU1IYI1` | `R890XXU1IYI1` |
+| One UI 8 firmware | `R870XXS2JZG3` | `R860XXS2JZG3` | `R890XXS2JZG3` |
+| Kernel branch | `r870-android-bl2` | `r860-android-bl2` | `r870-android-bl2` + `kernel/wisebl.config` |
+| Defconfig | `exynos5515-freshbl_defconfig` | `exynos5515-freshbs_defconfig` | `exynos5515-freshbl_defconfig` + `kernel/wisebl.config` |
+| Panel | 450x450 | 396x396 | 450x450 |
 
-The commands below use the R870 work directory. The partition layout and the SoC device tree are the same on both.
+The commands below use the R870 work directory (`work/`); substitute `work-R860/` or `work-R890/` for the other models. The partition layout and the SoC device tree are the same across all three.
 
 ## 1. Back up One UI 8
 
@@ -47,7 +47,7 @@ Compare the hashes from the watch with `SHA256SUMS` before going on. Pulling `su
 | Input | Where from |
 |---|---|
 | Magisk APK (31.1 used here) | [Magisk releases](https://github.com/topjohnwu/Magisk/releases) |
-| One UI 6 firmware | any Samsung firmware mirror; the `AP_..._meta_WATCH_OS14.tar.md5` from it |
+| One UI 6 firmware | any Samsung firmware mirror; extract `AP_..._meta_WATCH_OS14.tar.md5` if packaged in a `.zip` |
 | One UI 8 vendor or super image | the `super.img` from step 1, or the `super.img.lz4` of the One UI 8 AP |
 
 ## 3. Kernel
@@ -61,7 +61,7 @@ Compare the hashes from the watch with `SHA256SUMS` before going on. Pulling `su
 
 `source` fetches the commit pinned in `kernel/source.txt` from [gw4-kernel-4.19](https://github.com/NoszonyLab/gw4-kernel-4.19), without history, to `work/kernel`. The kernel reports `4.19.325-cip137-st21`.
 
-`kernel` builds the defconfig of the model with the options in `kernel/nouh.config` disabled. The host programs of the 4.19 tree do not build with current OpenSSL and without libyaml, hence the container. The banner values (`KBUILD_BUILD_*` in `build.sh`) are fixed, so the build is reproducible.
+`kernel` builds the defconfig of the model with the options in `kernel/nouh.config` disabled (and `kernel/wisebl.config` applied for `MODEL=R890` to select the Classic sensorhub firmware and rotating bezel Hall sensor). The host programs of the 4.19 tree do not build with current OpenSSL and without libyaml, hence the container. The banner values (`KBUILD_BUILD_*` in `build.sh`) are fixed, so the build is reproducible.
 
 ### Charge limit
 
@@ -93,7 +93,7 @@ Bootloader rev2 blanks the panel before it starts the kernel, and the MCD panel 
 
 The splash is `CONFIG_EXYNOS_DECON_BOOT_SPLASH` (on by default). To build without it, add a line `EXYNOS_DECON_BOOT_SPLASH` to `kernel/nouh.config`.
 
-An image can replace the power symbol. Give `build.sh kernel` a raw RGB565 file (little endian, the panel size: 450x450 and 405 000 bytes on the R870, 396x396 and 313 632 bytes on the R860) in `BOOT_SPLASH`:
+An image can replace the power symbol. Give `build.sh kernel` a raw RGB565 file (little endian, the panel size: 450x450 and 405 000 bytes on the R870 and R890, 396x396 and 313 632 bytes on the R860) in `BOOT_SPLASH`:
 
 ```bash
 BOOT_SPLASH=splash.rgb565 ./build.sh kernel
@@ -177,7 +177,7 @@ If even the recovery does not start, Wireless Download still accepts the stock s
 
 ## Partition sizes
 
-The same on both models.
+The same on all three models.
 
 | Partition | Bytes |
 |---|---|

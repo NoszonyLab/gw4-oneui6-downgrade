@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Adapts the IYI1 device tree to bootloader rev2 (XXS2JZG3).
 
-The SoC device tree in the boot image is byte for byte the same on the
-SM-R870 and the SM-R860, in IYI1 and in JZG3, so one script serves both.
+The SoC device tree in the boot image is the same s5e5515 base DTB on the
+SM-R870, SM-R860, and SM-R890, in IYI1 and in JZG3, so one script serves all three.
 
 1. The rev2 bootloader applies its own device tree overlay after the DTBO.
    That overlay references the labels log_first and log_kevents_small,

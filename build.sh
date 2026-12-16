@@ -4,6 +4,7 @@
 #
 #   MODEL=R870 (default)  SM-R870, 44 mm, R870XXU1IYI1 on R870XXS2JZG3
 #   MODEL=R860            SM-R860, 40 mm, R860XXU1IYI1 on R860XXS2JZG3
+#   MODEL=R890            SM-R890, 46 mm Classic, R890XXU1IYI1 on R890XXS2JZG3
 #
 # Steps, in order (see docs/BUILDING.md):
 #
@@ -18,22 +19,24 @@
 #                                         Magisk -> work/magisk_patched.img
 #   ./build.sh images <Magisk boot.img>   boot, dtbo, vbmeta, vbmeta_system
 #
-# Everything goes to work/ for the R870 and to work-R860/ for the R860
-# (override with WORK=...). The finished images are in images/ there, the
-# One UI 6 partitions in fw/.
+# Everything goes to work/ for the R870, work-R860/ for the R860, and
+# work-R890/ for the R890 (override with WORK=...). The finished images are
+# in images/ there, the One UI 6 partitions in fw/.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
 MODEL=${MODEL:-R870}
-# Per model: the defconfig, and the panel size used as the default for
-# BOOT_SPLASH_SIZE. The two watches share the SoC device tree and the
-# partition layout; the kernel source of each is a branch of
-# gw4-kernel-4.19 (kernel/source.txt), and the defconfigs differ in one
-# sensor option.
+# Per model: the defconfig, optional model config fragment, and the panel size
+# used as the default for BOOT_SPLASH_SIZE. The three watches share the SoC
+# device tree and the partition layout; R870 and R860 use their own branches of
+# gw4-kernel-4.19 (kernel/source.txt), and R890 builds from the R870 tree
+# with kernel/wisebl.config (wise sensorhub firmware and Hall bezel sensor).
+MODEL_CONFIG=
 case $MODEL in
     R870) DEFCONFIG=exynos5515-freshbl_defconfig PANEL_SIZE=450x450 work_default=$here/work ;;
     R860) DEFCONFIG=exynos5515-freshbs_defconfig PANEL_SIZE=396x396 work_default=$here/work-R860 ;;
-    *) echo "build.sh: unknown MODEL $MODEL (R870 or R860)" >&2; exit 1 ;;
+    R890) DEFCONFIG=exynos5515-freshbl_defconfig MODEL_CONFIG=$here/kernel/wisebl.config PANEL_SIZE=450x450 work_default=$here/work-R890 ;;
+    *) echo "build.sh: unknown MODEL $MODEL (R870, R860, or R890)" >&2; exit 1 ;;
 esac
 TRUSTLET_SUMS=$here/overlay/trustlets-${MODEL}XXS2JZG3.sha256
 WORK=${WORK:-$work_default}
@@ -54,7 +57,7 @@ GCC_URL=https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch6
 CLANG_BANNER='Android (6443078 based on r383902) clang version 11.0.1'
 LD_BANNER='GNU ld (binutils-2.27-bd24d23f) 2.27.0.20170315'
 
-# partition sizes (bytes), the same on SM-R870 and SM-R860
+# partition sizes (bytes), the same on SM-R870, SM-R860 and SM-R890
 SIZE_BOOT=37748736
 SIZE_DTBO=8388608
 SIZE_VBMETA=524288
@@ -114,7 +117,7 @@ cmd_source() {
 
 # Optional boot splash image for the decon boot splash: BOOT_SPLASH names a raw
 # RGB565 file (little endian, BOOT_SPLASH_SIZE pixels, the panel size by
-# default: 450x450 on the R870, 396x396 on the R860). It is compressed
+# default: 450x450 on the R870 and R890, 396x396 on the R860). It is compressed
 # into decon_boot_splash_image.h in the kernel source; without BOOT_SPLASH
 # the header is removed and the kernel draws its power symbol.
 splash_header() {
@@ -165,6 +168,12 @@ EOF
 
     splash_header
 
+    local extra_mounts=()
+    if [[ -n $MODEL_CONFIG ]]; then
+        [[ -f $MODEL_CONFIG ]] || die "missing MODEL_CONFIG: $MODEL_CONFIG"
+        extra_mounts+=(-v "$MODEL_CONFIG:/work/model.config:ro,z")
+    fi
+
     mkdir -p "$WORK/out"
     # The paths inside the container are the ones of the tested build;
     # they end up in the kernel image (__FILE__ in warnings).
@@ -176,6 +185,7 @@ EOF
         -v "$WORK/out:/work/out-nouh:Z" \
         -v "$WORK/toolchains:/tc:ro,z" \
         -v "$here/kernel/nouh.config:/work/nouh.config:ro,z" \
+        "${extra_mounts[@]}" \
         -w /work "$BUILD_IMAGE" bash -euo pipefail -c '
             export ARCH=arm64 PLATFORM_VERSION=14 ANDROID_MAJOR_VERSION=u
             # __DATE__ and __TIME__ from KBUILD_BUILD_TIMESTAMP; clang 11
@@ -198,7 +208,26 @@ EOF
                 [[ -z $opt || $opt == \#* ]] && continue
                 /work/kernel/scripts/config --file /work/out-nouh/.config --disable "$opt"
             done < /work/nouh.config
+            if [[ -f /work/model.config ]]; then
+                while read -r action opt; do
+                    [[ -z ${action:-} || $action == \#* ]] && continue
+                    case $action in
+                        enable)  /work/kernel/scripts/config --file /work/out-nouh/.config --enable "$opt" ;;
+                        disable) /work/kernel/scripts/config --file /work/out-nouh/.config --disable "$opt" ;;
+                        *) echo "unknown model.config action: $action $opt" >&2; exit 1 ;;
+                    esac
+                done < /work/model.config
+            fi
             "${make[@]}" olddefconfig
+            if [[ -f /work/model.config ]]; then
+                while read -r action opt; do
+                    [[ -z ${action:-} || $action == \#* ]] && continue
+                    case $action in
+                        enable)  grep -qx "CONFIG_${opt}=y" /work/out-nouh/.config || { echo "CONFIG_${opt}=y missing after olddefconfig" >&2; exit 1; } ;;
+                        disable) grep -qx "# CONFIG_${opt} is not set" /work/out-nouh/.config || { echo "CONFIG_${opt} still enabled after olddefconfig" >&2; exit 1; } ;;
+                    esac
+                done < /work/model.config
+            fi
             "${make[@]}"
         '
     ls -l "$WORK/out/arch/arm64/boot/Image"
